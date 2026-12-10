@@ -5,6 +5,9 @@ from guillotina.utils import get_content_path
 
 import typing
 
+# Largest from + size a catalog search may request
+MAX_RESULT_WINDOW = 2000
+
 
 def to_list(value: typing.Union[str, list]) -> typing.List[str]:
     if isinstance(value, str):
@@ -92,6 +95,9 @@ class BaseParser:
                 size = min(int(params.pop("_size")), 50)
             except ValueError:
                 pass
+        # Past the window returns an empty page, so clients paging until empty stop
+        _from = max(0, min(_from, MAX_RESULT_WINDOW))
+        size = max(0, min(size, MAX_RESULT_WINDOW - _from))
 
         # Metadata
         metadata = None

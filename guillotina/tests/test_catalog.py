@@ -383,6 +383,23 @@ async def test_parse_base():
     result["excluded_metadata"] == ["modification_date"]
 
 
+async def test_parse_clamps_b_start_to_the_result_window():
+    from guillotina.catalog.parser import BaseParser
+
+    parser = BaseParser(None, test_utils.create_content(Container))
+
+    def window(params):
+        result = parser(params)
+        return result["_from"], result["size"]
+
+    assert window({"b_start": 100, "b_size": 20}) == (100, 20)
+    assert window({"b_start": 1990, "b_size": 50}) == (1990, 10)
+    assert window({"b_start": 2000, "b_size": 50}) == (2000, 0)
+    assert window({"b_start": 5000, "b_size": 50}) == (2000, 0)
+    assert window({"b_start": -10, "b_size": 50}) == (0, 50)
+    assert window({"b_start": 102000, "b_size": -100000}) == (2000, 0)
+
+
 async def test_basic_index_generator():
     from guillotina.contrib.catalog.pg import BasicJsonIndex
 

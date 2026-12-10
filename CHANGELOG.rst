@@ -1,5 +1,12 @@
 CHANGELOG
 =========
+5.5.13 (2026-12-10)
+--------------------
+- Catalog search: ``b_start``/``_from`` is clamped to ``[0, 2000]`` and the page
+  size shrinks so ``from + size`` never exceeds 2000. A page past the window
+  comes back empty, so clients paging until an empty page stop. Out-of-range
+  offsets and negative ``b_size`` used to reach the index and fail the request
+
 5.5.12 (2026-10-26)
 --------------------
 - Downloads: a client that disconnects mid-download is treated as a cancel
